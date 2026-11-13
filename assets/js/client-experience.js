@@ -3,6 +3,7 @@
   const region = br ? '?region=br' : '';
   const root = br ? '/br/' : '/';
   const nav = document.querySelector('.nav');
+  if (document.getElementById('lead-form')) document.body.classList.add('studio-contact');
   // Shared demo collections keep their original English content. The buying path retains the selected market.
   document.querySelectorAll('a[href]').forEach(a => {
     const url = new URL(a.getAttribute('href'), location.href);
@@ -18,11 +19,10 @@
     document.title = 'Demonstrações de sites — Iluminity Brasil';
     const hero = document.querySelector('.page-hero');
     hero.querySelector('.eyebrow').textContent = 'Biblioteca de demonstrações';
-    hero.querySelector('h1').innerHTML = 'Compare estilos. Encontre uma <span class="gradient-text">direção.</span>';
+    hero.querySelector('h1').textContent = 'Veja sites por segmento.';
     hero.querySelector('p').textContent = 'Dez segmentos, com três conceitos interativos em cada coleção. As demos estão em inglês e usam conteúdo de exemplo. O projeto final será adaptado ao seu negócio e ao idioma acordado.';
     hero.querySelector('.btn-primary').textContent = 'Explorar demos de telhados';
     hero.querySelector('[data-open-drawer]').textContent = 'Buscar todos os segmentos';
-    document.querySelectorAll('.tile-status').forEach(el => el.textContent = 'Disponível · 3 demos');
   }
   if (br && document.querySelector('[data-industry-hero]')) {
     document.documentElement.lang = 'pt-BR';
@@ -43,17 +43,49 @@
   }
   if (nav) {
     const switcher = nav.querySelector('.region-switch');
-    if (switcher) switcher.innerHTML = br ? '<a class="nav-link" href="/">US</a><span class="nav-link" aria-current="page">BR</span>' : '<span class="nav-link" aria-current="page">US</span><a class="nav-link" href="/br/">BR</a>';
-    if (switcher && document.body.dataset.commercial === 'roofing') {
-      switcher.innerHTML = br ? '<a class="nav-link" href="/roofing/">US</a><span class="nav-link" aria-current="page">BR</span>' : '<span class="nav-link" aria-current="page">US</span><a class="nav-link" href="/br/roofing/">BR</a>';
+    const actions = nav.querySelector('.nav-actions');
+    const languages = switcher || document.createElement('div');
+    if (!switcher) {
+      actions.querySelectorAll(':scope > .nav-link').forEach(link => link.remove());
+      actions.prepend(languages);
     }
+    languages.className = 'region-switch';
+    languages.setAttribute('role', 'group');
+    languages.setAttribute('aria-label', br ? 'Idioma e região' : 'Language and region');
+    const pageKey = url => url.replace(/\/index\.html$/, '/').replace(/\.html$/, '').replace(/\/$/, '');
+    const path = pageKey(location.pathname);
+    const pages = [
+      ['/', '/br/'], ['/servicios.html', '/br/servicos.html'], ['/pricing.html', '/br/pricing.html'],
+      ['/contacto.html', '/br/contato.html'], ['/privacy.html', '/br/privacidade.html'], ['/roofing/', '/br/roofing/']
+    ];
+    let [englishUrl, portugueseUrl] = pages.find(pair => pair.some(url => pageKey(url) === path)) || pages[0];
+    if (path === '/portafolio' || document.querySelector('[data-industry-hero]')) {
+      englishUrl = location.pathname;
+      portugueseUrl = location.pathname + '?region=br';
+    } else if (path === '/contacto' || path === '/br/contato') {
+      const selection = new URLSearchParams(location.search);
+      selection.delete('budget');
+      if (selection.size) {
+        englishUrl += '?' + selection;
+        portugueseUrl += '?' + selection;
+      }
+    }
+    const languageLabel = (full, short) => `<span class="language-full">${full}</span><span class="language-short" aria-hidden="true">${short}</span>`;
+    const english = languageLabel('English', 'EN');
+    const portuguese = languageLabel('Português', 'PT-BR');
+    languages.innerHTML = br
+      ? `<a class="nav-link" href="${englishUrl}" lang="en-US" hreflang="en-US" aria-label="English (United States)">${english}</a><span class="nav-link" lang="pt-BR" aria-current="true" aria-label="Português (Brasil)">${portuguese}</span>`
+      : `<span class="nav-link" lang="en-US" aria-current="true" aria-label="English (United States)">${english}</span><a class="nav-link" href="${portugueseUrl}" lang="pt-BR" hreflang="pt-BR" aria-label="Português (Brasil)">${portuguese}</a>`;
     const center = nav.querySelector('.nav-center');
+    nav.setAttribute('aria-label', br ? 'Navegação principal' : 'Main navigation');
     center.innerHTML = br
       ? '<a class="nav-link" href="/br/servicos.html">Soluções</a><a class="nav-link" href="/portafolio.html?region=br">Demos</a><a class="nav-link" href="/br/servicos.html#processo">Como funciona</a><a class="nav-link" href="/br/pricing.html">Preços</a>'
       : '<a class="nav-link" href="/servicios.html">Solutions</a><a class="nav-link" href="/portafolio.html">Demos</a><a class="nav-link" href="/servicios.html#process">How we work</a><a class="nav-link" href="/pricing.html">Pricing</a>';
     const brand = nav.querySelector('.brand'); if (brand) brand.href = root;
     const primary = nav.querySelector('.nav-actions .btn-primary');
-    if (primary) { primary.href = br ? '/br/contato.html' : '/contacto.html'; primary.textContent = br ? 'Vamos falar do seu projeto →' : 'Discuss your project →'; }
+    const contactUrl = br ? '/br/contato.html' : '/contacto.html';
+    if (primary) { primary.href = contactUrl; primary.textContent = br ? 'Fale sobre seu projeto' : 'Discuss your project'; }
+    center.insertAdjacentHTML('beforeend', `<a class="nav-link mobile-contact" href="${contactUrl}">${br ? 'Contato' : 'Contact'}</a>`);
     const search = nav.querySelector('.nav-actions [data-open-drawer]'); if (search) search.remove();
     const button = document.createElement('button');
     button.className = 'mobile-menu-toggle'; button.type = 'button'; button.textContent = 'Menu';

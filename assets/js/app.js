@@ -1,6 +1,10 @@
 (function () {
   const base = document.body.dataset.base || "";
   const catalog = window.ILUMINITY_CATALOG || [];
+  const br = location.pathname.startsWith('/br/') || new URLSearchParams(location.search).get('region') === 'br';
+  const drawerCopy = br
+    ? { title: "Sites por segmento", close: "Fechar catálogo", search: "Buscar segmentos", placeholder: "Ex.: restaurantes, dentistas, advogados", empty: "Nenhum segmento encontrado. Tente outro termo.", singular: "segmento", plural: "segmentos", upcoming: "Em breve" }
+    : { title: "Websites by industry", close: "Close website catalog", search: "Search industries", placeholder: "Try restaurant, dentist, or lawyer", empty: "No matching industries. Try another keyword.", singular: "industry", plural: "industries", upcoming: "Coming soon" };
   const SALES_EMAIL = "iluminity.studio@gmail.com";
   const INSTAGRAM_URL = "https://www.instagram.com/iluminity_studio/";
   const FACEBOOK_URL = "https://www.facebook.com/ILuminityWebStudio";
@@ -41,15 +45,15 @@
     if (drawer) {
       drawer.innerHTML = `
         <div class="drawer-backdrop" data-close-drawer></div>
-        <aside class="drawer" aria-label="Website catalog by industry" aria-hidden="true">
+        <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="industry-drawer-title" aria-hidden="true" inert>
           <div class="drawer-top">
-            <div><span class="eyebrow">Explore</span><h2 class="drawer-title">Websites by industry</h2></div>
-            <button class="icon-button" type="button" data-close-drawer aria-label="Close website catalog">✕</button>
+            <h2 class="drawer-title" id="industry-drawer-title">${drawerCopy.title}</h2>
+            <button class="icon-button" type="button" data-close-drawer aria-label="${drawerCopy.close}">✕</button>
           </div>
-          <div class="search-wrap">${searchIcon}<input class="industry-search" type="search" placeholder="Search: restaurant, dentist, lawyer..." aria-label="Search industries"></div>
-          <div class="drawer-meta"><span>English + Español + Português</span><span data-result-count>${catalog.length} industries</span></div>
+          <div class="search-wrap">${searchIcon}<input class="industry-search" type="search" placeholder="${drawerCopy.placeholder}" aria-label="${drawerCopy.search}"></div>
+          <div class="drawer-meta"><span data-result-count role="status"></span></div>
           <div class="industry-list" data-industry-list></div>
-          <div class="empty-search" data-empty-search>No matching industry.<br>Try another keyword.</div>
+          <div class="empty-search" data-empty-search>${drawerCopy.empty}</div>
         </aside>`;
       renderIndustryList(catalog);
     }
@@ -72,19 +76,21 @@
     if (!list) return;
     list.innerHTML = items.map((item) => {
       const isAvailable = item.available !== false;
-      const tag = isAvailable ? '<span class="availability-tag live">3 live demos</span>' : '<span class="availability-tag">Coming soon</span>';
+      const name = br ? item.pt || item.name : item.name;
+      const label = isAvailable ? '3 demos' : drawerCopy.upcoming;
       const content = `
-        <img class="industry-thumb" src="${item.image}" alt="${item.name} website concept" loading="lazy">
-        <div><h4>${item.name} <span style="color:var(--muted);font-family:Inter;font-weight:300">/ ${item.es} / ${item.pt || item.es}</span></h4><p>${item.description}</p>${tag}</div>
-        <span class="industry-arrow">${isAvailable ? "↗" : "·"}</span>`;
+        <img class="industry-thumb" src="${item.image}" alt="" loading="lazy">
+        <div><strong>${name}</strong><p>${label}</p></div>
+        <span class="industry-arrow" aria-hidden="true">${isAvailable ? "↗" : ""}</span>`;
+      const url = br && item.slug === 'roofing' ? '/br/roofing/' : base + item.slug + '/' + (br ? '?region=br' : '');
       return isAvailable
-        ? `<a class="industry-item" href="${(location.pathname.startsWith('/br/') || new URLSearchParams(location.search).get('region') === 'br') && item.slug === 'roofing' ? '/br/roofing/' : base + item.slug + '/' + (new URLSearchParams(location.search).get('region') === 'br' ? '?region=br' : '')}">${content}</a>`
-        : `<div class="industry-item is-upcoming" aria-label="${item.name}, coming soon">${content}</div>`;
+        ? `<a class="industry-item" href="${url}">${content}</a>`
+        : `<div class="industry-item is-upcoming">${content}</div>`;
     }).join("");
 
     const count = document.querySelector("[data-result-count]");
     const empty = document.querySelector("[data-empty-search]");
-    if (count) count.textContent = `${items.length} ${items.length === 1 ? "industry" : "industries"}`;
+    if (count) count.textContent = `${items.length} ${items.length === 1 ? drawerCopy.singular : drawerCopy.plural}`;
     if (empty) empty.style.display = items.length ? "none" : "block";
   }
 
@@ -92,14 +98,23 @@
     const drawer = document.querySelector(".drawer");
     const input = document.querySelector(".industry-search");
     if (!drawer) return;
+    const background = document.querySelectorAll('body > [data-header], body > main, body > [data-footer]');
 
-    const open = () => {
+    let trigger;
+    const open = (event) => {
+      trigger = event.currentTarget;
       document.body.classList.add("menu-open");
       drawer.setAttribute("aria-hidden", "false");
-      setTimeout(() => input?.focus(), 250);
+      drawer.inert = false;
+      input?.focus({ preventScroll: true });
+      background.forEach(element => { element.inert = true; });
     };
     const close = () => {
+      if (!document.body.classList.contains("menu-open")) return;
       document.body.classList.remove("menu-open");
+      background.forEach(element => { element.inert = false; });
+      trigger?.focus();
+      drawer.inert = true;
       drawer.setAttribute("aria-hidden", "true");
     };
 
@@ -107,9 +122,20 @@
       button.onclick = open;
     });
     document.querySelectorAll("[data-close-drawer]").forEach((button) => {
-      button.onclick = close;
+      button.onclick = () => close();
     });
-    document.onkeydown = (event) => { if (event.key === "Escape") close(); };
+    document.onkeydown = (event) => {
+      if (!document.body.classList.contains("menu-open")) return;
+      if (event.key === "Escape") close();
+      if (event.key !== "Tab") return;
+      const focusable = drawer.querySelectorAll('button, input, a[href]');
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if ((event.shiftKey && document.activeElement === first) || (!event.shiftKey && document.activeElement === last)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+      }
+    };
 
     if (input) {
       input.oninput = () => {
@@ -155,7 +181,13 @@
   }
 
   function initInteractiveUi() {
-    document.body.classList.remove("menu-open");
+    const drawer = document.querySelector(".drawer");
+    if (drawer) {
+      document.body.classList.remove("menu-open");
+      document.querySelectorAll('body > [data-header], body > main, body > [data-footer]').forEach(element => { element.inert = false; });
+      drawer.inert = true;
+      drawer.setAttribute("aria-hidden", "true");
+    }
     bindDrawer();
     reveals();
   }
