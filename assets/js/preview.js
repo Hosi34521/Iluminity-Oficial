@@ -161,27 +161,62 @@
       </div>`
   ];
 
-  document.title = `${model} — Interactive Website Demo`;
+  document.documentElement.lang = br ? "pt-BR" : "en";
+  document.title = br ? `${model} — Demonstração de site` : `${model} — Interactive Website Demo`;
   document.documentElement.style.setProperty("--demo-accent", item.accent);
-  document.querySelector("[data-demo-title]").innerHTML = `<small>${item.name} · Website ${modelIndex + 1}</small><strong>${model}</strong>`;
-  document.querySelector("[data-back-link]").href = br && item.slug === "roofing" ? "br/roofing/" : `${item.slug}/${br ? "?region=br" : ""}`;
-  document.querySelector("[data-choose-link]").href = composeUrl();
-  document.querySelector("[data-demo-site]").innerHTML = item.slug === "roofing" ? roofingLayouts[modelIndex] : layouts[modelIndex];
-
+  const industry = br ? item.pt || item.name : item.name;
+  document.querySelector("[data-demo-title]").innerHTML = `<small>${industry} · ${br ? "Modelo" : "Design"} ${modelIndex + 1}</small><strong>${model}</strong>`;
+  const back = document.querySelector("[data-back-link]");
+  back.href = br && item.slug === "roofing" ? "br/roofing/#demos" : `${item.slug}/${br ? "?region=br" : ""}#demos`;
+  back.setAttribute("aria-label", br ? "Voltar às demos" : "Back to demos");
   const choose = document.querySelector("[data-choose-link]");
-  choose.removeAttribute("target");
-  if (br) choose.textContent = "Quero este design →";
+  choose.href = composeUrl();
+  if (br) choose.textContent = "Quero este design";
+
+  const site = document.querySelector("[data-demo-site]");
+  site.lang = "en";
+  site.innerHTML = item.slug === "roofing" ? roofingLayouts[modelIndex] : layouts[modelIndex];
+  const demo = site.querySelector(".live-site");
+  const accentColor = getComputedStyle(demo).getPropertyValue("--demo-accent").trim();
+  const accent = /^#[0-9a-f]{6}$/i.test(accentColor) ? accentColor : "#ff7849";
+  const rgb = [1, 3, 5].map(start => Number.parseInt(accent.slice(start, start + 2), 16) / 255);
+  const linear = rgb.map(channel => channel <= .04045 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4);
+  const luminance = .2126 * linear[0] + .7152 * linear[1] + .0722 * linear[2];
+  demo.style.setProperty("--demo-on-accent", luminance > .179 ? "#000" : "#fff");
+  const siteNav = site.querySelector(".live-nav");
+  const links = siteNav?.querySelector("div");
+  if (links) {
+    const menu = document.createElement("details");
+    menu.className = "demo-site-menu";
+    const label = document.createElement("summary");
+    label.textContent = "Menu";
+    const mobileLinks = links.cloneNode(true);
+    mobileLinks.addEventListener("click", event => {
+      if (event.target.closest("a")) menu.open = false;
+    });
+    menu.append(label, mobileLinks);
+    siteNav.append(menu);
+  }
   const disclosure = document.createElement("p");
   disclosure.className = "demo-disclosure";
   disclosure.textContent = br ? "Conceito demonstrativo em inglês. Conteúdo e avaliações de exemplo; sua versão será adaptada ao idioma e escopo acordados. Solicitação em português." : "Interactive concept. Business details and reviews are sample content. Features are scoped separately for each client.";
   document.querySelector(".demo-toolbar").after(disclosure);
   const shell = document.querySelector(".demo-frame-shell");
-  document.querySelectorAll(".device-button").forEach((button) => button.addEventListener("click", () => {
-    document.querySelectorAll(".device-button").forEach((entry) => entry.classList.remove("active"));
-    button.classList.add("active");
-    shell.className = `demo-frame-shell ${button.dataset.device === "desktop" ? "" : button.dataset.device}`;
+  const devices = document.querySelectorAll(".device-button");
+  if (br) {
+    document.querySelector(".device-switch").setAttribute("aria-label", "Tamanho da prévia");
+    devices[0].textContent = "Computador";
+    devices[2].textContent = "Celular";
+  }
+  devices.forEach(button => button.addEventListener("click", () => {
+    devices.forEach(entry => {
+      entry.classList.toggle("active", entry === button);
+      entry.setAttribute("aria-pressed", String(entry === button));
+    });
+    shell.dataset.device = button.dataset.device;
   }));
 
+  let toastTimer;
   document.addEventListener("click", (event) => {
     const estimator = event.target.closest("[data-roof-estimate]");
     if (estimator) {
@@ -203,6 +238,7 @@
       ? `<strong>Interação de demonstração</strong><span>No site final, este botão abre o formulário de agendamento ou orçamento do negócio.</span><a href="${composeUrl()}">Quero este design →</a>`
       : `<strong>Demo interaction</strong><span>On a finished client site, this opens their booking or quote form.</span><a href="${composeUrl()}">I want this design →</a>`;
     toast.classList.add("show");
-    setTimeout(() => toast.classList.remove("show"), 6000);
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove("show"), 6000);
   });
 })();

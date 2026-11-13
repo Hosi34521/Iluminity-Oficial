@@ -3,18 +3,22 @@
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Live Preview — Iluminity</title><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/css/styles.css?v=20260701-final">
-<link rel="stylesheet" href="assets/css/client-experience.css?v=20260909"><meta name="robots" content="noindex, follow">
+<link rel="stylesheet" href="assets/css/client-experience.css?v=20261113"><meta name="robots" content="noindex, follow">
 </head>
-<body>
+<body class="studio-preview">
   <main class="demo-page">
     <div class="demo-toolbar">
-      <div class="demo-toolbar-left"><a class="icon-button" data-back-link href="portafolio.html" aria-label="Back to models">←</a><div class="demo-toolbar-title" data-demo-title></div></div>
-      <div class="device-switch" aria-label="Change preview size"><button class="device-button active" data-device="desktop" title="Desktop">▱</button><button class="device-button" data-device="tablet" title="Tablet">▯</button><button class="device-button" data-device="mobile" title="Mobile">▯</button></div>
-      <div class="demo-toolbar-actions"><a class="btn btn-primary btn-sm" data-choose-link href="#">Request this design →</a></div>
+      <div class="demo-toolbar-left"><a class="icon-button" data-back-link href="portafolio.html" aria-label="Back to demos">←</a><div class="demo-toolbar-title" data-demo-title></div></div>
+      <div class="device-switch" role="group" aria-label="Preview size">
+        <button class="device-button active" type="button" data-device="desktop" aria-pressed="true">Desktop</button>
+        <button class="device-button" type="button" data-device="tablet" aria-pressed="false">Tablet</button>
+        <button class="device-button" type="button" data-device="mobile" aria-pressed="false">Mobile</button>
+      </div>
+      <div class="demo-toolbar-actions"><a class="btn btn-primary btn-sm" data-choose-link href="#">Request this design</a></div>
     </div>
     <div class="demo-frame-shell"><div class="demo-site" data-demo-site></div></div>
   </main>
-  <div class="demo-toast">Interactive demo</div>
-  <script src="assets/js/catalog.js?v=20260701-final"></script><script src="assets/js/preview.js?v=20260701-final"></script>
-<script src="assets/js/client-experience.js?v=20260924-social-links-final"></script></body>
+  <div class="demo-toast" aria-live="polite"></div>
+  <script src="assets/js/catalog.js?v=20260701-final"></script><script src="assets/js/preview.js?v=20261113"></script>
+<script src="assets/js/client-experience.js?v=20261113"></script></body>
 </html>

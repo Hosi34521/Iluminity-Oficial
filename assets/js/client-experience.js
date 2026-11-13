@@ -24,23 +24,6 @@
     hero.querySelector('.btn-primary').textContent = 'Explorar demos de telhados';
     hero.querySelector('[data-open-drawer]').textContent = 'Buscar todos os segmentos';
   }
-  if (br && document.querySelector('[data-industry-hero]')) {
-    document.documentElement.lang = 'pt-BR';
-    const hero = document.querySelector('[data-industry-hero]');
-    hero.querySelector('h1').innerHTML = 'Três estilos para apresentar <span class="gradient-text">seu negócio.</span>';
-    hero.querySelector('p').textContent = 'Compare os conceitos abaixo. As demos estão em inglês, com conteúdo de exemplo; o site contratado será adaptado à sua marca, serviços e idioma.';
-    hero.querySelector('.industry-meta').innerHTML = '<span class="pill">3 demos interativas</span><span class="pill">Conteúdo de exemplo</span><span class="pill">Personalização por projeto</span>';
-    const crumbs = hero.querySelectorAll('.breadcrumbs a');
-    crumbs[0].textContent = 'Início'; crumbs[1].textContent = 'Segmentos';
-    document.querySelector('.section-head').innerHTML = '<span class="eyebrow">Escolha uma direção</span><h2>Explore antes de <span class="gradient-text">decidir.</span></h2><p>Abra uma demo e alterne entre as visualizações de computador, tablet e celular.</p>';
-    const descriptions = ['Uma página focada em apresentar a oferta e facilitar pedidos de orçamento.', 'Uma apresentação editorial com mais espaço para imagens e conteúdo da marca.', 'Uma estrutura modular para organizar serviços, informações e formas de contato.'];
-    const labels = ['Página de apresentação', 'Experiência editorial', 'Site de serviços'];
-    document.querySelectorAll('.template-info').forEach((card, i) => {
-      card.querySelector('p').textContent = descriptions[i];
-      card.querySelector('.template-tag').textContent = labels[i];
-      card.querySelector('.btn-primary').textContent = 'Abrir demonstração →';
-    });
-  }
   if (nav) {
     const switcher = nav.querySelector('.region-switch');
     const actions = nav.querySelector('.nav-actions');

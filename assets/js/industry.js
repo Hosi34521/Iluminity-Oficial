@@ -4,7 +4,10 @@
   const item = window.getIndustry?.(slug);
   if (!item) return;
 
-  document.title = `${item.name} Website Templates — Iluminity`;
+  const br = new URLSearchParams(location.search).get("region") === "br";
+  const industry = br ? item.pt || item.name : item.name;
+  document.documentElement.lang = br ? "pt-BR" : "en";
+  document.title = br ? `Demos de sites: ${industry} — Iluminity` : `${industry} Website Demos — Iluminity`;
   document.documentElement.style.setProperty("--demo-accent", item.accent);
   const isAvailable = item.available !== false;
 
@@ -29,54 +32,38 @@
     return;
   }
   const selectionHeading = document.querySelector(".section-head");
-  if (selectionHeading) selectionHeading.innerHTML = `<span class="eyebrow">Choose a direction</span><h2>Complete demos, ready to <span class="gradient-text">customize.</span></h2><p>Open any concept and interact with the full website in desktop, tablet or mobile view.</p>`;
+  if (selectionHeading) {
+    selectionHeading.closest("section").id = "demos";
+    selectionHeading.innerHTML = br
+      ? "<h2>Compare os três modelos</h2><p>Veja cada site em computador, tablet ou celular.</p>"
+      : "<h2>Compare the three designs</h2><p>Open any demo to try the site on desktop, tablet or mobile.</p>";
+  }
 
   const hero = document.querySelector("[data-industry-hero]");
   if (hero) hero.innerHTML = `
     <img class="industry-hero-bg" src="${item.image}" alt="">
     <div class="container">
-      <div class="breadcrumbs"><a href="../index.html">Home</a><span>/</span><a href="../portafolio.html">Industries</a><span>/</span><span>${item.name}</span></div>
-      <span class="eyebrow">${item.name} · ${item.es} · ${item.pt || item.es}</span>
-      <h1>Three premium ways to <span class="gradient-text">own your market.</span></h1>
-      <p>Explore three complete, interactive website directions created for ${item.name.toLowerCase()} businesses. Every concept can be customized around your brand, services and location.</p>
-      <div class="industry-meta"><span class="pill">3 complete demos</span><span class="pill">Responsive</span><span class="pill">Local SEO ready</span><span class="pill">US market focused</span></div>
+      <div class="breadcrumbs"><a href="${br ? "/br/" : "/"}">${br ? "Início" : "Home"}</a><span>/</span><a href="../portafolio.html">${br ? "Demos por segmento" : "Demos by industry"}</a></div>
+      <h1>${br ? `Demos de sites: ${industry}` : `${industry} website demos`}</h1>
+      <p>${br ? "Os modelos usam conteúdo de exemplo em inglês. Adaptamos o projeto final à sua marca, seus serviços e seu idioma." : "Explore three working concepts with sample content. We adapt your site to your brand, services and location."}</p>
     </div>`;
 
-  const descriptions = [
-    "A direct, polished landing page built to turn local traffic into qualified inquiries.",
-    "An editorial, high-end experience for businesses that want to lead their category.",
-    "A modular conversion website built around services, trust signals and decisive calls to action."
-  ];
-  const styles = ["style-minimal", "style-bold", "style-modern"];
-  const labels = ["Premium landing", "Editorial experience", "Conversion website"];
+  const descriptions = br
+    ? ["Uma página direta para apresentar uma oferta e receber contatos.", "Um site com mais espaço para fotos e para a história da marca.", "Um site para organizar serviços, informações e formas de contato."]
+    : ["A focused page for one offer, with a direct path to get in touch.", "A layout with more room for photography and the story behind the business.", "A site organized around services, useful information and contact options."];
+  const labels = br ? ["Página de apresentação", "Site editorial", "Site de serviços"] : ["Landing page", "Editorial site", "Service website"];
   const grid = document.querySelector("[data-template-grid]");
   if (grid) grid.innerHTML = item.models.map((model, index) => `
-    <article class="glass-card template-card reveal">
-      <div class="template-preview ${styles[index]}">
-        <div class="browser-bar"><i></i><i></i><i></i></div>
-        <div class="mock-site" style="background-image:url('${item.image}')">
-          <div class="mock-content">
-            <div class="mock-nav"><span>${model}</span><span>Get a quote</span></div>
-            <span class="mock-label">${item.es}</span>
-            <h3 class="mock-title">${index === 0 ? "Built around trust." : index === 1 ? "Own your category." : "Results, by design."}</h3>
-            <span class="mock-button" style="--demo-accent:${item.accent}">Explore services →</span>
-          </div>
-        </div>
-      </div>
+    <article class="glass-card template-card">
+      <div class="template-preview"><img src="/assets/images/demos/${item.slug}-${index}.webp" width="720" height="405" loading="lazy" decoding="async" alt=""></div>
       <div class="template-info">
         <div class="template-topline"><h3>${model}</h3><span class="template-tag">${labels[index]}</span></div>
         <p>${descriptions[index]}</p>
         <div class="template-actions">
-          <a class="btn btn-primary" href="../preview.html?industry=${item.slug}&model=${index}">Open live demo ${'<svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="1.7"/></svg>'}</a>
-          <a class="btn" href="../${new URLSearchParams(location.search).get("region") === "br" ? "br/contato.html" : "contacto.html"}?industry=${item.slug}&model=${index}">${new URLSearchParams(location.search).get("region") === "br" ? "Quero este design" : "Discuss this design"}</a>
+          <a class="btn btn-primary" href="../preview.html?industry=${item.slug}&model=${index}">${br ? "Abrir demonstração" : "Open demo"}</a>
+          <a class="btn" href="../${br ? "br/contato.html" : "contacto.html"}?industry=${item.slug}&model=${index}">${br ? "Quero este design" : "Discuss this design"}</a>
         </div>
       </div>
     </article>`).join("");
 
-  requestAnimationFrame(() => document.querySelectorAll(".template-card").forEach((card, index) => {
-    card.style.transitionDelay = `${index * 90}ms`;
-    new IntersectionObserver(([entry], observer) => {
-      if (entry.isIntersecting) { entry.target.classList.add("visible"); observer.disconnect(); }
-    }, { threshold: .08 }).observe(card);
-  }));
 })();
